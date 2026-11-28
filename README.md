@@ -67,7 +67,7 @@ Prebuilt binaries for each release are attached to the [GitHub Releases](https:/
 To build from source (Rust 1.88 or newer):
 
 ```console
-cargo install --locked --git https://github.com/jahau/workflow-trust-check --tag v0.1.0
+cargo install --locked --git https://github.com/jahau/workflow-trust-check --tag v0.2.0
 ```
 
 ### Supported platforms
@@ -126,7 +126,7 @@ jobs:
         with:
           persist-credentials: false
       - name: Install workflow-trust-check
-        run: cargo install --locked --git https://github.com/jahau/workflow-trust-check --tag v0.1.0
+        run: cargo install --locked --git https://github.com/jahau/workflow-trust-check --tag v0.2.0
       - name: Check workflows
         run: workflow-trust-check --format github --fail-on high .github/workflows
 ```
