@@ -88,7 +88,10 @@ workflow-trust-check --help
 workflow-trust-check .github/workflows
 workflow-trust-check --format json .github/workflows
 workflow-trust-check --fail-on high .github/workflows
+workflow-trust-check --format github .github/workflows
 ```
+
+`--format github` prints one [workflow command](https://docs.github.com/actions/reference/workflow-commands-for-github-actions) per finding, which GitHub Actions shows as an annotation on the workflow file and line (`error` for high, `warning` for medium), followed by a plain summary line. Files that could not be analyzed get an `error` annotation too. See [In GitHub Actions](#in-github-actions).
 
 Paths may be workflow YAML files or directories. For a directory, only the `.yml` and `.yaml` files directly inside it are scanned, matching how GitHub loads workflows; pass `--recursive` to include subdirectories. No input defaults to `.github/workflows`.
 
@@ -103,6 +106,36 @@ Exit status:
 Untrusted-field matching recognizes dotted, bracketed (`github.event['issue']['title']`), indexed (`commits[0].message`), and wildcard (`commits.*.message`) property access, case-insensitively.
 
 JSON output has `scanned_files` (files analyzed successfully), a `findings` array (`rule`, `severity`, `file`, `line`, `evidence`, `rationale`, `remediation`), an `errors` array (`file`, `message`), and the same disclaimer.
+
+### In GitHub Actions
+
+A least-privilege job that annotates pull requests. Annotations are plain workflow commands on standard output, so the job needs no permission beyond reading the repository:
+
+```yaml
+name: Workflow trust check
+on:
+  pull_request:
+    paths: [".github/workflows/**"]
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+      - name: Install workflow-trust-check
+        run: cargo install --locked --git https://github.com/jahau/workflow-trust-check --tag v0.1.0
+      - name: Check workflows
+        run: workflow-trust-check --format github --fail-on high .github/workflows
+```
+
+Pin the checkout action to a full commit SHA and the tool to a tag (or `--rev` commit) you have reviewed. Run it from the repository root with relative paths: annotation paths are used as given (backslashes become `/` and a leading `./` is removed), and GitHub attaches an annotation to a file only when the path is relative to the repository root.
+
+Everything taken from a workflow file (paths, evidence, parser messages) is escaped the way the Actions toolkit escapes workflow commands: `%`, CR and LF in the message, plus `,` and `:` in properties. Other control and line-separator characters are written as a visible `\u{..}`. Untrusted YAML therefore cannot end an annotation, start another workflow command (such as `::add-mask::` or `::stop-commands::`), or add properties.
+
+Limitations of the format: GitHub shows at most 10 error and 10 warning annotations per step and 50 per job; the rest appear only in the log, and the summary line always has the full count. Text and JSON output and the exit codes are the same as before.
 
 ## Known limitations
 
