@@ -1,0 +1,12 @@
+name: annotation injection fixture
+on: pull_request_target
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      # Values below try to end the annotation, forge new workflow commands,
+      # or inject properties. All of them must stay inside one escaped annotation.
+      - uses: "evil-org/act@v1\n::error file=forged.yml,line=1::forged annotation"
+      - uses: "evil-org/other@main%0A::warning::forged via percent, colon: comma"
+      - uses: "evil-org/esc@v2\u001b[2J\r::add-mask::secret"
+      - run: echo "${{ github.event.pull_request.title }}"
