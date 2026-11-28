@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+- `--format github`: GitHub Actions annotations, one workflow command per finding (`error` for high, `warning` for medium) with file, line, a title naming the rule, and the rationale, evidence and guidance as the message. Files that could not be analyzed are annotated as errors, and a plain summary line follows.
+- Every value from a workflow file is escaped like the Actions toolkit escapes workflow commands (`%`, CR and LF; plus `,` and `:` in properties), and other control or line-separator characters are written as a visible `\u{..}`, so untrusted YAML cannot inject or forge workflow commands.
+- README: least-privilege GitHub Actions example and the annotation limits. Text and JSON output, exit codes and offline behaviour are unchanged.
+
 ## v0.1.0
 
 First public release.
