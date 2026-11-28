@@ -9,6 +9,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use walkdir::WalkDir;
 
+mod annotations;
+
 #[derive(Debug, Parser)]
 #[command(
     name = "workflow-trust-check",
@@ -37,6 +39,8 @@ enum OutputFormat {
     #[default]
     Text,
     Json,
+    /// GitHub Actions workflow commands: one annotation per finding.
+    Github,
 }
 
 #[derive(Debug, Deserialize)]
@@ -152,6 +156,7 @@ fn run() -> Result<i32, Box<dyn std::error::Error>> {
         OutputFormat::Json => {
             writeln!(output, "{}", serde_json::to_string_pretty(&report)?)?;
         }
+        OutputFormat::Github => annotations::write_github(&mut output, &report)?,
     }
     for error in &report.errors {
         eprintln!("workflow-trust-check: {}: {}", error.file, error.message);
