@@ -1,5 +1,9 @@
 # workflow-trust-check
 
+[![CI](https://github.com/jahau/workflow-trust-check/actions/workflows/ci.yml/badge.svg)](https://github.com/jahau/workflow-trust-check/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/jahau/workflow-trust-check)](https://github.com/jahau/workflow-trust-check/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+
 A read-only, offline explainer for a small set of GitHub Actions trust-boundary risks. It parses YAML and reports source lines, evidence, severity rationale, and cautious remediation guidance. It never executes a workflow, downloads actions, contacts GitHub, or edits files.
 
 This is an explanatory supplement, not a workflow validator, complete security audit, or proof of safety. It complements comprehensive scanners such as zizmor and actionlint (see [Relationship to existing tools](#relationship-to-existing-tools)); it does not replace them.
